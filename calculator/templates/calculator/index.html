@@ -5,12 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IPv4 Subnet Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'calculator/style.css' %}">
 </head>
 <body>
     <div class="container">
-        <h1>IPv4 Subnet Calculator</h1>
-        <p class="subtitle">Enter an IP address and a CIDR value or subnet mask to see the full breakdown.</p>
+        <div class="header">
+            <h1>IPv4 Subnet Calculator</h1>
+            <p class="subtitle">Enter an IP address and subnet information to calculate network details</p>
+        </div>
 
         <form method="post" class="calc_form">
             {% csrf_token %}
@@ -22,48 +27,114 @@
                 </div>
             {% endif %}
 
-            <div class="field_group">
-                <label for="{{ form.ip_address.id_for_label }}">IPv4 Address</label>
-                {{ form.ip_address }}
-                {% for error in form.ip_address.errors %}
-                    <p class="field_error">{{ error }}</p>
-                {% endfor %}
+            <div class="form_grid">
+                <div class="field_group">
+                    <label for="{{ form.ip_address.id_for_label }}">IPv4 Address</label>
+                    {{ form.ip_address }}
+                    {% for error in form.ip_address.errors %}
+                        <p class="field_error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="field_group">
+                    <label for="{{ form.mask_input.id_for_label }}">CIDR or Subnet Mask</label>
+                    {{ form.mask_input }}
+                    {% for error in form.mask_input.errors %}
+                        <p class="field_error">{{ error }}</p>
+                    {% endfor %}
+                </div>
             </div>
 
-            <div class="field_group">
-                <label for="{{ form.mask_input.id_for_label }}">CIDR or Subnet Mask</label>
-                {{ form.mask_input }}
-                {% for error in form.mask_input.errors %}
-                    <p class="field_error">{{ error }}</p>
-                {% endfor %}
-            </div>
-
-            <button type="submit">Calculate</button>
+            <button type="submit" class="btn_primary">Calculate</button>
         </form>
 
         {% if result %}
         <div class="results">
-            <h2>Results</h2>
-            <table>
-                <tr><th>Network Address</th><td>{{ result.network_address }}</td></tr>
-                <tr><th>Broadcast Address</th><td>{{ result.broadcast_address }}</td></tr>
-                <tr><th>Subnet Mask</th><td>{{ result.subnet_mask }} (/{{ result.prefix }})</td></tr>
-                <tr><th>Wildcard Mask</th><td>{{ result.wildcard_mask }}</td></tr>
-                <tr><th>IP Class</th><td>{{ result.ip_class }}</td></tr>
-                <tr><th>Total Addresses</th><td>{{ result.total_addresses }}</td></tr>
-                <tr><th>Usable Hosts</th><td>{{ result.usable_hosts }}</td></tr>
-                <tr><th>First Usable Host</th><td>{{ result.first_usable }}</td></tr>
-                <tr><th>Last Usable Host</th><td>{{ result.last_usable }}</td></tr>
-                <tr><th>Private Address</th><td>{{ result.is_private }}</td></tr>
-            </table>
+            <div class="results_header">
+                <h2>Network Information</h2>
+            </div>
 
-            <h3>Binary Representation</h3>
-            <table class="binary_table">
-                <tr><th>IP Address</th><td>{{ result.binary_ip }}</td></tr>
-                <tr><th>Subnet Mask</th><td>{{ result.binary_mask }}</td></tr>
-                <tr><th>Network Address</th><td>{{ result.binary_network }}</td></tr>
-                <tr><th>Broadcast Address</th><td>{{ result.binary_broadcast }}</td></tr>
-            </table>
+            <div class="results_grid">
+                <div class="result_card">
+                    <h3>Network Details</h3>
+                    <table>
+                        <tr>
+                            <th>Network Address</th>
+                            <td>{{ result.network_address }}</td>
+                        </tr>
+                        <tr>
+                            <th>Broadcast Address</th>
+                            <td>{{ result.broadcast_address }}</td>
+                        </tr>
+                        <tr>
+                            <th>Subnet Mask</th>
+                            <td>{{ result.subnet_mask }} <span class="cidr">(/{{ result.prefix }})</span></td>
+                        </tr>
+                        <tr>
+                            <th>Wildcard Mask</th>
+                            <td>{{ result.wildcard_mask }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="result_card">
+                    <h3>Host Information</h3>
+                    <table>
+                        <tr>
+                            <th>Total Addresses</th>
+                            <td>{{ result.total_addresses }}</td>
+                        </tr>
+                        <tr>
+                            <th>Usable Hosts</th>
+                            <td>{{ result.usable_hosts }}</td>
+                        </tr>
+                        <tr>
+                            <th>First Usable Host</th>
+                            <td>{{ result.first_usable }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Usable Host</th>
+                            <td>{{ result.last_usable }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="result_card">
+                    <h3>Classification</h3>
+                    <table>
+                        <tr>
+                            <th>IP Class</th>
+                            <td>{{ result.ip_class }}</td>
+                        </tr>
+                        <tr>
+                            <th>Private Address</th>
+                            <td>{{ result.is_private }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="binary_section">
+                <h3>Binary Representation</h3>
+                <table class="binary_table">
+                    <tr>
+                        <th>IP Address</th>
+                        <td>{{ result.binary_ip }}</td>
+                    </tr>
+                    <tr>
+                        <th>Subnet Mask</th>
+                        <td>{{ result.binary_mask }}</td>
+                    </tr>
+                    <tr>
+                        <th>Network Address</th>
+                        <td>{{ result.binary_network }}</td>
+                    </tr>
+                    <tr>
+                        <th>Broadcast Address</th>
+                        <td>{{ result.binary_broadcast }}</td>
+                    </tr>
+                </table>
+            </div>
         </div>
         {% endif %}
     </div>
